@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karibu Kenya | Avant-Garde County Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepCrimson: '#140206',
+                        goldGlow: '#f3d584',
+                        rubyNeon: '#8a0029',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #050102;
+            color: #ffeedd;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .cinzel-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #fff5d1 0%, #f3d584 50%, #c29b38 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .avant-glass {
+            background: rgba(25, 3, 8, 0.75);
+            backdrop-filter: blur(28px);
+            border: 1px solid rgba(243, 213, 132, 0.2);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(243, 213, 132, 0.04);
+        }
+
+        .avant-card {
+            background: linear-gradient(155deg, rgba(38, 5, 12, 0.9) 0%, rgba(12, 1, 4, 0.95) 100%);
+            border: 1px solid rgba(243, 213, 132, 0.15);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .avant-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: #f3d584;
+            box-shadow: 0 25px 50px rgba(243, 213, 132, 0.25);
+        }
+
+        @keyframes ambientPulse {
+            0%, 100% { opacity: 0.25; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(1.1); }
+        }
+        .animate-ambient {
+            animation: ambientPulse 7s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050102;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f3d584;
+            border-radius: 4px;
+        }
+
+        #kenya-map-wrap { min-width: 0; }
+        #kenya-map { width: 100%; height: auto; min-height: 390px; }
+        #kenya-map .state-shape { fill: rgba(115, 52, 48, .55); stroke: rgba(243,213,132,.58); stroke-width: .85; vector-effect: non-scaling-stroke; cursor:pointer; transition: fill .2s, stroke .2s, filter .2s; }
+        #kenya-map .state-shape:hover { fill: rgba(191,119,63,.78); stroke: #fff0b8; stroke-width: 1.6; filter: drop-shadow(0 0 5px rgba(243,213,132,.45)); }
+        #kenya-map .state-shape.selected { fill: rgba(211,139,55,.92); stroke: #fff0b8; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(243,213,132,.7)); }
+        #kenya-map .spot-marker { cursor:pointer; stroke:#16070a; stroke-width:1.5; transition:r .15s; }
+        #kenya-map .spot-marker:hover, #kenya-map .spot-marker.active { r:8; fill:#fff0b8; stroke:#8a0029; stroke-width:2; }
+        #kenya-map .map-label { fill:rgba(255,238,221,.78); font: 9px 'Plus Jakarta Sans',sans-serif; pointer-events:none; text-anchor:middle; }
+        .spot-row { border:1px solid rgba(243,213,132,.14); background:rgba(0,0,0,.22); transition:.2s; }
+        .spot-row:hover, .spot-row.active { border-color:rgba(243,213,132,.72); background:rgba(243,213,132,.09); transform:translateX(3px); }
+    </style>
+</head>
+<body class="selection:bg-amber-400 selection:text-black">
+
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 avant-glass px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3.5 border-l-4 border-amber-400 max-w-sm">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-300">
+            <i class="fa-solid fa-sparkles text-lg"></i>
+        </div>
+        <div>
+            <p class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Karibu Kenya HUD</p>
+            <span id="toast-message" class="font-semibold text-sm text-white">Karibu!</span>
+        </div>
+    </div>
+
+    <div class="absolute top-0 left-1/3 w-[450px] h-[450px] bg-red-700/15 rounded-full blur-[150px] pointer-events-none animate-ambient"></div>
+    <div class="absolute top-1/2 right-1/4 w-[550px] h-[550px] bg-amber-500/10 rounded-full blur-[180px] pointer-events-none animate-ambient"></div>
+
+    <div class="relative z-10 min-h-screen flex flex-col justify-between">
+
+        <header class="pt-14 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+            <div class="avant-glass p-6 sm:p-10 rounded-[2.5rem] flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl border border-amber-500/30">
+                <div class="flex items-center space-x-4 text-center lg:text-left">
+                    <div class="w-16 h-16 rounded-2xl avant-glass flex items-center justify-center shadow-xl border border-amber-400/40 shrink-0">
+                        <span class="text-3xl">🦁</span>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl sm:text-5xl font-black cinzel-font gold-gradient tracking-wider">
+                            KARIBU KENYA
+                        </h1>
+                        <p class="text-xs uppercase tracking-[0.3em] text-amber-300/70 font-bold mt-1">
+                            Avant-Garde County Explorer
+                        </p>
+                    </div>
+                </div>
+
+                <div class="w-full lg:w-auto flex flex-col sm:flex-row items-center gap-4">
+                    <div class="relative w-full sm:w-80">
+                        <select id="county-select" class="w-full px-4 py-3.5 rounded-xl bg-black/90 border border-amber-500/40 text-amber-200 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm cursor-pointer appearance-none shadow-inner">
+                            <option value="" class="bg-black text-amber-200">-- Instant Jump to County --</option>
+                        </select>
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-amber-400 text-sm">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-black/60 p-1.5 rounded-xl border border-amber-500/20 w-full sm:w-auto justify-center">
+                        <button onclick="filterType('all')" id="filter-all" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all">All (47)</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section id="kenya-explorer" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10">
+            <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div><p class="text-[10px] uppercase tracking-[0.35em] text-amber-400/70 font-bold mb-2">Interactive heritage atlas</p>
+                <h2 class="cinzel-font gold-gradient text-2xl sm:text-3xl font-black">EXPLORE KENYA BY COUNTY</h2>
+                <p class="text-amber-100/60 text-sm mt-2">Select any county to reveal its highlighted boundary and famous destinations.</p></div>
+                <div class="text-xs text-amber-300/60 uppercase tracking-widest">47 Counties</div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-5 items-stretch">
+                <div class="avant-glass rounded-[2rem] p-3 sm:p-5 relative overflow-hidden">
+                    <div class="absolute top-5 left-6 z-10 text-[9px] tracking-[0.25em] uppercase text-amber-300/60">Kenya · County boundaries</div>
+                    <div id="kenya-map-wrap" class="relative w-full min-h-[390px] sm:min-h-[540px]">
+                        <div id="map-loading" class="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-amber-200/60 text-sm animate-pulse">Loading Kenya map…</div>
+                        <svg id="kenya-map" role="img" aria-label="Interactive map of Kenya's 47 counties" viewBox="0 0 800 700" class="block w-full h-auto max-h-[700px] overflow-visible"></svg>
+                    </div>
+                    <div class="flex flex-wrap gap-4 px-3 pb-2 text-[10px] uppercase tracking-widest text-amber-200/60"><span><i class="inline-block w-2 h-2 rounded-full bg-amber-300 mr-2"></i>Tourist spot</span><span><i class="inline-block w-2 h-2 rounded-full bg-rose-400 mr-2"></i>Selected region</span><span>Hover a region to identify it · Click to explore</span></div>
+                </div>
+                <aside class="avant-glass rounded-[2rem] p-5 sm:p-6 flex flex-col min-h-[390px]">
+                    <div class="flex items-center justify-between gap-3 mb-5"><span class="text-[10px] uppercase tracking-[0.25em] text-amber-400/70 font-bold">Destination panel</span><span id="spot-count" class="text-[10px] text-amber-200/50">Awaiting selection</span></div>
+                    <div id="region-placeholder" class="flex-1 flex flex-col items-center justify-center text-center py-10"><div class="text-5xl mb-5">🇰🇪</div><h3 class="cinzel-font text-xl gold-gradient font-bold">Choose a county</h3><p class="text-amber-100/50 text-sm mt-3 max-w-xs leading-relaxed">Click a county on the map or use the county selector above. Its top destinations will appear here.</p></div>
+                    <div id="region-spots" class="hidden"></div>
+                    <div id="spot-tooltip" class="hidden mt-auto pt-4 border-t border-amber-500/20"><p class="text-[9px] uppercase tracking-[0.25em] text-amber-400/70 mb-1">Selected destination</p><h4 id="spot-tooltip-title" class="text-lg cinzel-font gold-gradient font-bold"></h4><p id="spot-tooltip-desc" class="text-xs text-amber-100/60 mt-2 leading-relaxed"></p></div>
+                </aside>
+            </div>
+            <p class="text-[9px] text-amber-200/35 mt-3 text-center">Map boundaries are illustrative reference data. Tourist markers indicate destination locations approximately.</p>
+        </section>
+
+        <main id="counties-section" class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 w-full">
+            <div id="counties-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+            <div id="no-results" class="hidden text-center py-24">
+                <div class="w-20 h-20 rounded-full avant-glass flex items-center justify-center mx-auto mb-4 text-4xl shadow-xl border border-amber-400/30">🦁</div>
+                <h3 class="text-2xl font-bold mb-1 cinzel-font gold-gradient">County Not Found</h3>
+                <p class="text-amber-200/60 text-sm">Select another county from the dropdown above.</p>
+            </div>
+        </main>
+
+        <footer class="py-8 text-center text-amber-300/50 text-xs tracking-widest uppercase border-t border-amber-500/10 mt-12 bg-black/40">
+            <p class="cinzel-font text-base text-amber-300 mb-1 capitalize">~ Harambee ~</p>
+            <p>&copy; 2026 Karibu Kenya Avant-Garde Edition. All rights reserved. 🇰🇪</p>
+        </footer>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script>
+    // Three curated highlights for every county. Coordinates are approximate map pins.
+    const touristSpots = {
+      "Baringo":[["Lake Baringo & Ol Kokwe Island","Freshwater lake with island hot springs and fishing villages",0.680,36.050],["Lake Bogoria National Reserve","Soda lake famed for flamingos, geysers and hot springs",-0.260,36.100],["Kabarnet Town","Hill town and county headquarters below the Tugen Hills",0.492,35.742]],
+      "Bomet":[["Bomet Town","County headquarters in Kenya's highland tea country",-0.782,35.343],["Chemaner & Mau Forest Edge","Tea estates on the slopes of the Mau Forest",-0.675,35.230],["Kaplong Town","Highland market town in Kipsigis country",-0.572,35.283]],
+      "Bungoma":[["Mount Elgon National Park","Kenyan slopes of Mount Elgon with caves, falls and forest trails",1.010,34.660],["Kimilili Town","Foothill town gateway to Mount Elgon",0.807,34.656],["Bungoma Town","Sugar belt town and county headquarters",0.563,34.558]],
+      "Busia":[["Port Victoria & Lake Victoria Shores","Lakeshore landing town with beach culture and fishing",0.111,33.984],["Busia Town","Border town with Uganda on the Lake Victoria basin",0.461,34.111],["Funyula & Sio River Mouth","Lakeside town at the mouth of the Sio River",0.579,34.277]],
+      "Elgeyo-Marakwet":[["Iten Town","World-famous high-altitude athletics training town",0.671,35.497],["Kerio Valley Viewpoint","Escarpment viewpoint over the Kerio Valley floor",0.500,35.600],["Torok Waterfall","Waterfall dropping into the Kerio Valley",0.450,35.620]],
+      "Embu":[["Mount Kenya Eastern Slopes","Forested eastern slopes of Mount Kenya above Embu",-0.380,37.580],["Mwea National Reserve","Reserve along the Tana River south of Mount Kenya",-0.683,37.710],["Embu Town","County headquarters town below Mount Kenya",-0.538,37.456]],
+      "Garissa":[["Lorian Swamp","Seasonal wetland along the Tana River",-0.930,40.360],["Arawale National Reserve","Arid reserve protecting giraffe, oryx and Lesser Kudu",-1.418,40.186],["Garissa Town","County headquarters on the banks of the Tana River",-0.456,39.642]],
+      "Homa Bay":[["Rusinga Island","Lake Victoria island famed for fossil finds and the Mbita causeway",-0.400,34.120],["Mfangano Island","Island community with rock art and lakeside culture",-0.430,33.980],["Homa Bay Town","Lakeshore county headquarters and ferry town",-0.527,34.451]],
+      "Isiolo":[["Buffalo Springs National Reserve","Reserve on the Ewaso Nyiro River with Grevy's zebra",0.591,37.887],["Shaba National Reserve","Rugged reserve north of Isiolo town",0.660,37.850],["Isiolo Town","Gateway town to northern Kenya",0.354,37.583]],
+      "Kajiado":[["Amboseli National Park","Iconic elephants with Mount Kilimanjaro views",-2.653,37.251],["Lake Magadi","Pink soda lake bed on the Rift Valley floor",-1.900,36.280],["Ngong Hills Viewpoint","Ridge viewpoint southwest of Nairobi",-1.420,36.640]],
+      "Kakamega":[["Kakamega Forest Reserve","Kenya's last great rainforest remnant",0.350,34.870],["Buyangu Waterfall","Waterfall trail inside Kakamega Forest",0.320,34.890],["Kakamega Town","Forest-edge county headquarters",0.284,34.752]],
+      "Kericho":[["Kericho Town","Tea capital town set among green estates",-0.369,35.283],["Ketit Waterfall","Scenic waterfall on the Ketit River near Kericho",-0.430,35.220],["Fort Tenan Historical Site","Historic fort site from the colonial era",-0.480,35.190]],
+      "Kiambu":[["Fourteen Falls, Thika","Dramatic falls of the Athi River near Thika",-1.080,37.209],["Thika Town","Industrial and pineapple-growing town",-1.033,37.069],["Kiambu Town","County headquarters town north of Nairobi",-1.172,36.835]],
+      "Kilifi":[["Gedi Ruins","Medieval Swahili stone town under forest canopy",-3.309,39.993],["Watamu Marine Park & Beach","Turtle-bay beach and marine park",-3.350,40.013],["Arabuko Sokoke Forest","Coastal forest reserve famous for rare birds",-3.470,39.910]],
+      "Kirinyaga":[["Mount Kenya Southern Slopes & Kamweti Forest","Tea and forest country below Mount Kenya",-0.450,37.350],["Sagana River Adventures","River town on the Tana known for rafting and tubing",-0.657,37.373],["Kerugoya Town","County headquarters town at the foot of Mount Kenya",-0.498,37.285]],
+      "Kisii":[["Kisii Town","County headquarters in the Gusii highlands",-0.677,34.773],["Tabaka Soapstone Centre","Famous soapstone carving quarries and workshops",-0.605,34.715],["Nyanchwa Hills Viewpoint","Hill viewpoint over Kisii town",-0.700,34.760]],
+      "Kisumu":[["Kisumu Impala Sanctuary","Lakeside sanctuary with impalas and hippos",-0.075,34.750],["Dunga Beach & Hippo Point","Lakeside beach and boardwalk on Winam Gulf",-0.090,34.720],["Kisumu Museum","Museum showcasing Luo culture beside the lake city",-0.100,34.774]],
+      "Kitui":[["Yatta Plateau","Vast lava-flow plateau between Kitui and Machakos",-1.600,37.980],["South Kitui National Reserve","Remote reserve in the Kitui bush country",-1.650,38.350],["Mwingi Town","Town in the northern Kitui highlands",-0.944,38.060]],
+      "Kwale":[["Diani Beach","Award-winning white-sand beach south of Mombasa",-4.283,39.580],["Wasini Island & Kisite Marine Park","Coral island gateway to Kisite Marine Park",-4.650,39.380],["Shimba Hills National Reserve","Coastal forest reserve with Sheldrick Falls",-4.240,39.390]],
+      "Laikipia":[["Ol Pejeta Conservancy","Rhino sanctuary and chimpanzee sanctuary near Nanyuki",0.055,36.720],["Nanyuki Town","Equator town and safari gateway below Mount Kenya",0.018,37.072],["Mount Kenya (Sirimon Gate)","Sirimon climbing route on the mountain's northwest slopes",0.115,37.265]],
+      "Lamu":[["Lamu Old Town","UNESCO-listed Swahili town of donkeys and dhows",-2.269,40.902],["Shela Beach","Long sandy beach across the channel from Lamu Town",-2.310,40.970],["Takwa Ruins, Manda Island","Medieval Swahili ruins on Manda Island",-2.267,41.008]],
+      "Machakos":[["Machakos Town","County headquarters town famous for athletics altitude training",-1.517,37.263],["Four Corners Viewpoint, Iveti Hills","Panoramic viewpoint over the Machakos hills",-1.630,37.380],["Konza Technopolis Site","Site of the planned Konza technology city",-1.750,37.900]],
+      "Makueni":[["Mtito Andei & Tsavo East Gate","Red-earth elephant country at the western Tsavo East gate",-2.680,38.170],["Wote Town","County headquarters town in the Ukambani hills",-1.785,37.623],["Mbooni Hills","Scenic hill country of orchards and terraced farms",-1.640,37.770]],
+      "Mandera":[["Mandera Town & Tri-Border Point","Town at the Kenya-Somalia-Ethiopia tri-border",3.933,41.867],["El Wak Town","Border town in southern Mandera County",2.807,40.929],["Banissa Town","Western Mandera town near the Ethiopia frontier",3.640,40.950]],
+      "Marsabit":[["Lake Paradise, Marsabit National Park","Crater lake in the mountain forest of Marsabit",2.329,37.957],["Loiyangalani & Lake Turkana Shore","Lakeside town of the El Molo on Turkana's southeast shore",2.750,36.730],["Moyale Border Town","Hill border town with Ethiopia",3.522,39.054]],
+      "Meru":[["Meru National Park","Wild park made famous by Born Free",0.044,38.205],["Mount Kenya Eastern Slopes","Forested eastern slopes of Mount Kenya in Meru",-0.180,37.680],["Meru Museum","Museum in Meru town showcasing Meru culture",0.047,37.650]],
+      "Migori":[["Migori Town","County headquarters near the Tanzania border",-1.063,34.473],["Isebania Border Town","Border town and gateway to the Serengeti-Mara ecosystem",-1.283,34.700],["Kehancha & Kuria Hills","Heartland town of the Kuria community",-1.190,34.380]],
+      "Mombasa":[["Fort Jesus","UNESCO-listed Portuguese fort guarding the old port",-4.062,39.664],["Old Town Mombasa","Swahili old town lanes, carved doors and balconies",-4.056,39.675],["Nyali Beach","Beach resort strip on the mainland north of the island",-4.005,39.702]],
+      "Murang'a":[["Ndakaini Dam","Headwater dam supplying Nairobi, set in forest hills",-0.850,36.950],["Maragua Falls","Falls on the Maragua River",-0.795,37.123],["Murang'a Town","County headquarters town in the central highlands",-0.662,37.038]],
+      "Nairobi":[["Nairobi National Park","Wildlife park with skyscraper skyline backdrop",-1.380,36.850],["Giraffe Centre, Langata","Conservation centre for feeding endangered Rothschild's giraffes",-1.374,36.741],["Nairobi City Centre","Capital city centre with Kenyatta International Convention Centre",-1.292,36.821]],
+      "Nakuru":[["Lake Nakuru National Park","Flamingo-fringed Rift Valley lake and rhino sanctuary",-0.350,36.060],["Menengai Crater","One of the world's largest volcanic calderas",-0.180,36.070],["Lake Elementaita","Soda lake south of Nakuru famed for flamingos",-0.480,36.250]],
+      "Nandi":[["Kapsabet Town","County headquarters in the Nandi tea highlands",0.204,35.104],["Nandi Hills & Koitalel Mausoleum","Hill town resting place of Koitalel Arap Samoei",0.100,35.242],["Chepkiit Waterfall","Waterfall on the Nandi-Uasin Gishu border hills",0.340,35.150]],
+      "Narok":[["Maasai Mara National Reserve","World-famous migration and big-cat reserve",-1.498,35.143],["Loita Hills","Maasai hill country south of the Mara",-1.680,35.450],["Narok Town","County headquarters gateway to the Maasai Mara",-1.079,35.873]],
+      "Nyamira":[["Nyamira Town","County headquarters amid tea and banana farms",-0.565,34.936],["Kemera Town","Market town in the Nyamira tea country",-0.600,34.850],["Ekerenyo Town","Town in the western Nyamira highlands",-0.680,34.810]],
+      "Nyandarua":[["Lake Ol Bolossat","Montane lake in the Aberdare foothills",-0.033,36.433],["Aberdare Range (Ol Kalou Gates)","Western Aberdare forest slopes above Ol Kalou",-0.390,36.610],["Ol Kalou Town","County headquarters town in the highlands",-0.308,36.384]],
+      "Nyeri":[["Karuru Falls, Aberdare","Tall waterfall in Aberdare National Park",-0.500,36.930],["Chania Falls","Waterfall on the Chania River near Nyeri",-0.360,36.850],["Nyeri Town","County headquarters below Mount Kenya and the Aberdares",-0.417,36.951]],
+      "Samburu":[["Samburu National Reserve","Ewaso Nyiro river reserve with Grevy's zebra and gerenuk",0.622,37.534],["Loroghi Hills near Maralal","Highland hills popular for hiking above Maralal",0.950,36.650],["Maralal Town","County headquarters and camel-race town",1.097,36.701]],
+      "Siaya":[["Usenge Beach & Lake Victoria","Lakeside beach community on Winam Gulf",0.220,33.930],["Yala Swamp Wetlands","Papyrus wetland between Yala town and the lake",-0.010,34.060],["Siaya Town","County headquarters town in Luo Nyanza",0.061,34.288]],
+      "Taita-Taveta":[["Tsavo West National Park","Red elephants, lava flows and the Mzima Springs",-2.972,38.320],["Lake Jipe","Border lake with waterbirds at the foot of Kilimanjaro",-3.483,37.750],["Taita Hills Wildlife Sanctuary","Sanctuary in the Taita Hills near Voi",-3.380,38.330]],
+      "Tana River":[["Tana River Primate National Reserve","Riverine forest reserve protecting red colobus monkeys",-2.077,40.168],["Tana Delta Wetlands","Vast delta wetlands at the mouth of the Tana",-2.200,40.450],["Kipini Village","Fishing village at the edge of the Tana Delta",-2.527,40.554]],
+      "Tharaka-Nithi":[["Mount Kenya Southern Slopes","Tea-growing southern slopes of Mount Kenya",-0.350,37.720],["Chuka Town","County headquarters town below Mount Kenya",-0.332,37.652],["Mugwe River & Chuka Forest Trails","Forest trails along the Mugwe River",-0.420,37.700]],
+      "Trans-Nzoia":[["Kitale Town & Museum","County headquarters and museum town on the Elgon foothills",1.015,35.005],["Saiwa Swamp National Park","Small wetland park protecting the sitatunga antelope",1.115,35.120],["Cherangany Hills","Forested hills east of Kitale",1.020,35.350]],
+      "Turkana":[["Kalokol & Lake Turkana Shore","Fishing town on the western shore of Lake Turkana",3.540,35.860],["Central Island National Park","Volcanic island national park in Lake Turkana",3.496,36.083],["Lodwar Town","County headquarters in the Turkana desert",3.119,35.597]],
+      "Uasin Gishu":[["Eldoret Town","County headquarters and athletics capital",0.514,35.269],["Kaptagat Forest & Highlands","Forested highlands southeast of Eldoret",0.450,35.450],["Moiben Valley Viewpoint","Valley viewpoint northeast of Eldoret",0.600,35.400]],
+      "Vihiga":[["Mbale Town","County headquarters in Maragoli country",0.083,34.717],["Maragoli Hills Viewpoint","Hills overlooking the Vihiga highlands",0.050,34.750],["Kaimosi Forest","Forest and mission country in western Vihiga",0.120,34.840]],
+      "Wajir":[["Wajir Town & Camel Market","County headquarters and desert camel market town",1.747,40.066],["Habaswein Town","Southern Wajir town on the Garissa road",1.017,39.491],["Buna Town","Northern desert town near the Ethiopia border",2.300,40.500]],
+      "West Pokot":[["Kapenguria Town & Museum","County headquarters where Kenyatta was detained, now a museum",1.238,35.114],["Nasolot National Reserve","Semi-arid reserve along the Turkwel River",1.430,35.620],["Weiwei Hot Springs","Hot springs in the Turkwel valley",1.350,35.450]]
+
+    };
+
+    const mapAliases = {
+      "Tharaka":"Tharaka-Nithi",
+      "Taita Taveta":"Taita-Taveta",
+      "Trans Nzoia":"Trans-Nzoia",
+      "Nairobi City":"Nairobi"
+    };
+    const normRegion = v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    let mapFeatures = [], mapProjection, mapPath, mapSelected = '', activeSpotIndex = -1;
+
+    function featureRegion(feature) {
+      const p=feature.properties||{};
+      // GeoJSON providers use inconsistent property keys (and sometimes lowercase them).
+      // Inspect every textual property instead of assuming one schema.
+      const candidates=[p.shapeName,p.ST_NM,p.st_nm,p.NAME_1,p.name,p.NAME,p.state,p.State_Name,p.region,...Object.values(p)]
+        .filter(v=>typeof v==='string' && v.trim());
+      for (const raw of candidates) {
+        const clean=raw.trim();
+        const alias=mapAliases[clean]||clean;
+        const hit=regionsData.find(r=>normRegion(r.name)===normRegion(alias))
+          || regionsData.find(r=>normRegion(r.name)===normRegion(clean));
+        if(hit) return hit.name;
+        // Common GeoJSON naming variants.
+        const compact=normRegion(clean);
+        const variants={
+          'tharaka':'Tharaka-Nithi',
+          'nairobigcity':'Nairobi'
+        };
+        if(variants[compact]) return variants[compact];
+      }
+      return null;
+    }
+    function selectRegionOnMap(name, updateDropdown=true) {
+      const region=regionsData.find(r=>r.name===name); if(!region) return;
+      mapSelected=name; activeSpotIndex=-1;
+      if(updateDropdown){ selectedCountyQuery=name; document.getElementById('county-select').value=name; currentFilter='all';
+        const fb=document.getElementById('filter-all'); if(fb)fb.className='px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all'; }
+      renderRegions(); renderSelectedSpots();
+      d3.select('#kenya-map').selectAll('.state-shape').classed('selected',d=>d.__region===name);
+      drawSelectedMarkers();
+    }
+    function renderSelectedSpots(){
+      const region=regionsData.find(r=>r.name===mapSelected), spots=touristSpots[mapSelected]||[];
+      const placeholder=document.getElementById('region-placeholder'), panel=document.getElementById('region-spots');
+      if(!region){placeholder.classList.remove('hidden');panel.classList.add('hidden');document.getElementById('spot-count').textContent='Awaiting selection';return;}
+      placeholder.classList.add('hidden');panel.classList.remove('hidden');
+      document.getElementById('spot-count').textContent=spots.length+' DESTINATIONS';
+      panel.innerHTML=`<div class="mb-4"><h3 class="cinzel-font gold-gradient text-2xl font-black">${region.name}</h3><p class="text-[10px] uppercase tracking-[.2em] text-amber-300/55 mt-1">${region.type} · ${region.capital}</p><p class="text-xs text-amber-100/55 mt-3 leading-relaxed">${region.desc}</p></div><div class="space-y-2">${spots.map((spot,i)=>`<button type="button" class="spot-row w-full rounded-xl p-3 text-left flex items-start gap-3 ${activeSpotIndex===i?'active':''}" data-spot-index="${i}"><span class="w-7 h-7 shrink-0 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xs font-bold">${i+1}</span><span class="min-w-0"><span class="block text-sm text-amber-100 font-bold">${spot[0]}</span><span class="block text-[10px] text-amber-100/45 mt-1">${spot[1]}</span></span><i class="fa-solid fa-location-dot text-amber-400/70 ml-auto mt-1"></i></button>`).join('')}</div>`;
+      panel.querySelectorAll('[data-spot-index]').forEach(btn=>btn.addEventListener('click',()=>showSpot(Number(btn.dataset.spotIndex))));
+      document.getElementById('spot-tooltip').classList.add('hidden');
+    }
+    function showSpot(i){
+      const spots=touristSpots[mapSelected]||[], spot=spots[i]; if(!spot)return; activeSpotIndex=i;
+      document.querySelectorAll('.spot-row').forEach((el,j)=>el.classList.toggle('active',j===i));
+      document.getElementById('spot-tooltip-title').textContent=spot[0];document.getElementById('spot-tooltip-desc').textContent=spot[1];document.getElementById('spot-tooltip').classList.remove('hidden');
+      document.querySelectorAll('.spot-marker').forEach((el,j)=>el.classList.toggle('active',j===i));
+    }
+    function drawSelectedMarkers(){
+      const svg=d3.select('#kenya-map');svg.selectAll('.spot-layer').remove(); if(!mapSelected||!mapProjection)return;
+      const spots=touristSpots[mapSelected]||[], layer=svg.append('g').attr('class','spot-layer');
+      spots.forEach((spot,i)=>{const xy=mapProjection([spot[3],spot[2]]);if(!xy)return;
+        layer.append('circle').attr('class','spot-marker').attr('cx',xy[0]).attr('cy',xy[1]).attr('r',6).attr('fill','#f3d584').on('mouseenter',()=>{document.getElementById('spot-tooltip-title').textContent=spot[0];document.getElementById('spot-tooltip-desc').textContent=spot[1];document.getElementById('spot-tooltip').classList.remove('hidden');}).on('mouseleave',()=>{if(activeSpotIndex<0)document.getElementById('spot-tooltip').classList.add('hidden');}).on('click',()=>showSpot(i));
+        layer.append('text').attr('class','map-label').attr('x',xy[0]).attr('y',xy[1]-10).text(String(i+1));
+      });
+    }
+    function ringSignedArea(ring){let s=0;for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1];s+=(b[0]-a[0])*(b[1]+a[1]);}return s/2;}
+    function normalizeWinding(features){
+      // geoBoundaries rings wind opposite to D3's spherical convention (signed areas negative here;
+      // D3 expects positive). Unreversed, D3 treats each county as its world complement:
+      // geoBounds returns the whole sphere and fitExtent picks a tiny scale. Reverse every ring
+      // (outers and holes together, preserving their opposition) when the largest ring is negative.
+      let ref=null, refAbs=-1;
+      const eachPoly=(geom,cb)=>{ if(!geom)return; if(geom.type==='Polygon')cb(geom.coordinates); else if(geom.type==='MultiPolygon')geom.coordinates.forEach(cb); };
+      features.forEach(f=>eachPoly(f.geometry,poly=>{const a=Math.abs(ringSignedArea(poly[0])); if(a>refAbs){refAbs=a;ref=poly[0];}}));
+      if(ref && ringSignedArea(ref)<0){
+        features.forEach(f=>eachPoly(f.geometry,poly=>{for(let i=0;i<poly.length;i++)poly[i].reverse();}));
+      }
+    }
+    async function initKenyaMap(){
+      const svg=d3.select('#kenya-map'), loading=document.getElementById('map-loading');
+      if(!window.d3){loading.textContent='Map library could not load. Check your internet connection, then refresh.';loading.classList.remove('animate-pulse');return;}
+      // Kenya county boundaries (ADM1, 47 counties) via geoBoundaries — simplified first, full geometry as fallback.
+      const urls=[
+        'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1_simplified.geojson',
+        'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1.geojson'
+      ];
+      let data=null;for(const url of urls){try{const r=await fetch(url);if(r.ok){data=await r.json();if(data.features?.length)break;}}catch(e){}}
+      if(!data?.features?.length){loading.textContent='Map boundaries could not be loaded. Check your internet connection, then refresh.';loading.classList.remove('animate-pulse');return;}
+      normalizeWinding(data.features);
+      mapFeatures=data.features.map(f=>({...f,__region:featureRegion(f)})).filter(f=>f.__region);
+      if(!mapFeatures.length){loading.textContent='Map data loaded, but its county names could not be matched. Please use the county selector above.';loading.classList.remove('animate-pulse');return;}
+      const fc={type:'FeatureCollection',features:mapFeatures};
+      mapProjection=d3.geoMercator().fitExtent([[24,28],[776,672]],fc);mapPath=d3.geoPath(mapProjection);
+      svg.selectAll('path.state-shape').data(mapFeatures).join('path').attr('class','state-shape').attr('d',mapPath).attr('data-region',d=>d.__region)
+        .on('mouseenter',function(event,d){showMapTip(event,d.__region);}).on('mousemove',function(event,d){showMapTip(event,d.__region);})
+        .on('mouseleave',()=>hideMapTip()).on('click',(event,d)=>selectRegionOnMap(d.__region));
+      loading.remove();
+      if(mapSelected)selectRegionOnMap(mapSelected,false);
+    }
+    function showMapTip(event,name){let tip=document.getElementById('map-hover-tip');if(!tip){tip=document.createElement('div');tip.id='map-hover-tip';tip.className='fixed z-50 pointer-events-none px-3 py-2 rounded-lg bg-black/90 border border-amber-400/50 text-amber-100 text-xs shadow-xl';document.body.appendChild(tip);}tip.textContent=name;tip.style.left=(event.clientX+14)+'px';tip.style.top=(event.clientY+14)+'px';}
+    function hideMapTip(){const t=document.getElementById('map-hover-tip');if(t)t.remove();}
+    document.addEventListener('DOMContentLoaded',()=>{initKenyaMap();});
+    </script>
+    <script>
+        const regionsData = [
+            { name: "Baringo", type: "County", capital: "Kabarnet", language: "Kalenjin (Tugen / Pokot)", dish: "Tilapia & Mursik", landmark: "Lake Baringo & Lake Bogoria", emoji: "🛶",
+              desc: "Rift Valley county of lakes, hot springs and the Kerio Valley escarpment." },
+            { name: "Bomet", type: "County", capital: "Bomet", language: "Kalenjin (Kipsigis)", dish: "Mursik & Ugali", landmark: "Mau Forest Tea Country", emoji: "🫖",
+              desc: "Highland tea country on the Mau Forest slopes, home of the Kipsigis." },
+            { name: "Bungoma", type: "County", capital: "Bungoma", language: "Luhya (Bukusu) / Swahili", dish: "Ugali & Chicken", landmark: "Mount Elgon", emoji: "🌽",
+              desc: "Sugar-growing county on the slopes of Mount Elgon in the west." },
+            { name: "Busia", type: "County", capital: "Busia", language: "Luo / Luhya / Swahili", dish: "Tilapia & Ugali", landmark: "Lake Victoria Shores", emoji: "🐟",
+              desc: "Border county on Lake Victoria famed for fresh fish and beach culture." },
+            { name: "Elgeyo-Marakwet", type: "County", capital: "Iten", language: "Kalenjin (Keiyo / Marakwet)", dish: "Mursik & Millet Ugali", landmark: "Iten & Kerio Valley", emoji: "🏃",
+              desc: "High-altitude athletics country falling into the Great Rift Valley." },
+            { name: "Embu", type: "County", capital: "Embu", language: "Embu / Swahili", dish: "Mukimo & Njahi", landmark: "Mount Kenya Slopes & Mwea", emoji: "☕",
+              desc: "Tea and coffee county on the eastern slopes of Mount Kenya." },
+            { name: "Garissa", type: "County", capital: "Garissa", language: "Somali / Swahili", dish: "Suqaar (Camel) & Rice", landmark: "Lorian Swamp", emoji: "🌵",
+              desc: "Arid north-eastern county along the Tana River, gateway to the Somali borderlands." },
+            { name: "Homa Bay", type: "County", capital: "Homa Bay", language: "Luo", dish: "Tilapia & Ugali", landmark: "Rusinga Island", emoji: "🏝️",
+              desc: "Lakeside county of islands, fossil sites and Lake Victoria fishing villages." },
+            { name: "Isiolo", type: "County", capital: "Isiolo", language: "Borana / Samburu / Rendille", dish: "Nyama Choma & Camel Milk", landmark: "Buffalo Springs Reserve", emoji: "🦒",
+              desc: "Frontier county of rivers and reserves linking central Kenya to the north." },
+            { name: "Kajiado", type: "County", capital: "Kajiado", language: "Maasai", dish: "Nyama Choma & Fresh Milk", landmark: "Amboseli & Lake Magadi", emoji: "🐘",
+              desc: "Maasai rangeland of Amboseli elephants, soda lakes and the Ngong Hills." },
+            { name: "Kakamega", type: "County", capital: "Kakamega", language: "Luhya / Swahili", dish: "Ugali & Tilapia", landmark: "Kakamega Forest", emoji: "🌳",
+              desc: "Home to Kenya's rainforest remnant and a rich Luhya culture." },
+            { name: "Kericho", type: "County", capital: "Kericho", language: "Kalenjin (Kipsigis) / Luo", dish: "Mursik & Ugali", landmark: "Tea Estates & Ketit Falls", emoji: "🍵",
+              desc: "Tea-green highlands famous for some of the world's finest black tea." },
+            { name: "Kiambu", type: "County", capital: "Kiambu", language: "Kikuyu / Swahili", dish: "Mukimo & Nyama Choma", landmark: "Fourteen Falls & Coffee Country", emoji: "🍍",
+              desc: "Coffee and pineapple country just north of the capital, Nairobi." },
+            { name: "Kilifi", type: "County", capital: "Kilifi", language: "Swahili / Giriama", dish: "Kuku wa Nazi (Chicken in Coconut)", landmark: "Gedi Ruins & Watamu", emoji: "🌴",
+              desc: "Coastal county of Swahili ruins, marine parks and coconut palms." },
+            { name: "Kirinyaga", type: "County", capital: "Kerugoya", language: "Kikuyu / Swahili", dish: "Irio & Mukimo", landmark: "Sagana & Mount Kenya", emoji: "💧",
+              desc: "Rice, tea and river country on the southern slopes of Mount Kenya." },
+            { name: "Kisii", type: "County", capital: "Kisii", language: "Ekegusii / Swahili", dish: "Bananas & Traditional Greens", landmark: "Tabaka Soapstone", emoji: "🍌",
+              desc: "Fertile Gusii highlands famed for bananas, tea and soapstone carving." },
+            { name: "Kisumu", type: "County", capital: "Kisumu", language: "Luo / Swahili", dish: "Tilapia & Ugali", landmark: "Lake Victoria & Impala Sanctuary", emoji: "🦛",
+              desc: "Lakeside capital of Luo Nyanza on the Winam Gulf of Lake Victoria." },
+            { name: "Kitui", type: "County", capital: "Kitui", language: "Kikamba / Swahili", dish: "Pilau & Goat Meat", landmark: "Yatta Plateau", emoji: "🌍",
+              desc: "Vast dry county of the Yatta lava plateau and Kitui bush country." },
+            { name: "Kwale", type: "County", capital: "Kwale", language: "Swahili / Digo", dish: "Wali wa Nazi (Coconut Rice)", landmark: "Diani Beach", emoji: "🏖️",
+              desc: "Coastal county of Diani's white sands, coral islands and Shimba Hills forest." },
+            { name: "Laikipia", type: "County", capital: "Rumuruti", language: "Kikuyu / Maasai / Samburu", dish: "Nyama Choma & Irio", landmark: "Ol Pejeta Conservancy", emoji: "🦏",
+              desc: "Safari frontier of conservancies and ranches below Mount Kenya." },
+            { name: "Lamu", type: "County", capital: "Lamu", language: "Swahili", dish: "Lamu Biryani & Coconut Dishes", landmark: "Lamu Old Town", emoji: "⛵",
+              desc: "Archipelago of donkey lanes, dhows and a UNESCO-listed Swahili old town." },
+            { name: "Machakos", type: "County", capital: "Machakos", language: "Kikamba / Swahili", dish: "Pilau & Nyama Choma", landmark: "Iveti Hills & Four Corners", emoji: "⛰️",
+              desc: "Ukambani heartland of hills, altitude training camps and the planned Konza city." },
+            { name: "Makueni", type: "County", capital: "Wote", language: "Kikamba / Swahili", dish: "Kienyeji Chicken & Pilau", landmark: "Tsavo East & Mbooni Hills", emoji: "🍊",
+              desc: "Dryland county of hills, orchards and the western edge of Tsavo East." },
+            { name: "Mandera", type: "County", capital: "Mandera", language: "Somali", dish: "Suqaar & Camel Milk", landmark: "Tri-Border Town", emoji: "🐪",
+              desc: "Kenya's north-eastern tip county at the tri-border with Somalia and Ethiopia." },
+            { name: "Marsabit", type: "County", capital: "Marsabit", language: "Borana / Rendille / Samburu", dish: "Goat Meat & Sour Milk", landmark: "Lake Paradise", emoji: "🌋",
+              desc: "Mountain island in the desert, with crater lakes and the Turkana shore." },
+            { name: "Meru", type: "County", capital: "Meru", language: "Kimeru / Swahili", dish: "Mukimo & Njahi", landmark: "Meru National Park", emoji: "🏔️",
+              desc: "Fertile county of forests, tea and the eastern slopes of Mount Kenya." },
+            { name: "Migori", type: "County", capital: "Migori", language: "Luo / Kuria / Swahili", dish: "Tilapia & Ugali", landmark: "Lake Victoria & Kuria Hills", emoji: "🏞️",
+              desc: "Border county from Lake Victoria beaches to the Kuria Hills and Mara gate." },
+            { name: "Mombasa", type: "County", capital: "Mombasa", language: "Swahili / English", dish: "Mombasa Biryani & Pilau", landmark: "Fort Jesus", emoji: "🏰",
+              desc: "Historic island port of Swahili lanes, Fort Jesus and white-sand beaches." },
+            { name: "Murang'a", type: "County", capital: "Murang'a", language: "Kikuyu / Swahili", dish: "Irio & Githeri", landmark: "Ndakaini Dam", emoji: "🌲",
+              desc: "Central highlands county of dams, tea and forest headwaters." },
+            { name: "Nairobi", type: "County", capital: "Nairobi", language: "Swahili / English", dish: "Nyama Choma & Pilau", landmark: "Nairobi National Park", emoji: "🌆",
+              desc: "The capital metropolis where a national park meets the skyline." },
+            { name: "Nakuru", type: "County", capital: "Nakuru", language: "Kikuyu / Kalenjin / Luo", dish: "Pilau & Nyama Choma", landmark: "Lake Nakuru & Menengai Crater", emoji: "🦩",
+              desc: "Rift Valley city county of flamingo lakes and a giant volcanic caldera." },
+            { name: "Nandi", type: "County", capital: "Kapsabet", language: "Kalenjin (Nandi)", dish: "Mursik & Ugali", landmark: "Nandi Hills & Koitalel Mausoleum", emoji: "🌄",
+              desc: "Tea highlands and rolling hills, homeland of the Nandi people." },
+            { name: "Narok", type: "County", capital: "Narok", language: "Maasai / Kikuyu / Kalenjin", dish: "Nyama Choma & Fresh Milk", landmark: "Maasai Mara", emoji: "🦁",
+              desc: "Maasai heartland guarding the world-famous Maasai Mara migration." },
+            { name: "Nyamira", type: "County", capital: "Nyamira", language: "Ekegusii / Swahili", dish: "Ugali & Bananas", landmark: "Tea & Banana Farms", emoji: "🌿",
+              desc: "Lush Gusii highlands of tea gardens, banana farms and rolling hills." },
+            { name: "Nyandarua", type: "County", capital: "Ol Kalou", language: "Kikuyu / Swahili", dish: "Mukimo & Irio", landmark: "Lake Ol Bolossat & Aberdares", emoji: "🎣",
+              desc: "Aberdare highlands county of montane lakes, forests and rolling farms." },
+            { name: "Nyeri", type: "County", capital: "Nyeri", language: "Kikuyu / Swahili", dish: "Irio & Mukimo", landmark: "Karuru Falls & Mount Kenya", emoji: "🌊",
+              desc: "Mount Kenya and Aberdare gateway county of falls, forests and tea." },
+            { name: "Samburu", type: "County", capital: "Maralal", language: "Samburu / Turkana", dish: "Goat Meat & Fresh Milk", landmark: "Samburu Reserve", emoji: "🦓",
+              desc: "Semi-arid land of the Ewaso Nyiro River and Samburu pastoralists." },
+            { name: "Siaya", type: "County", capital: "Siaya", language: "Luo / Swahili", dish: "Tilapia & Kuon (Ugali)", landmark: "Lake Victoria & Yala Swamp", emoji: "🌅",
+              desc: "Lakeside Luo county of beaches, wetlands and fishing villages." },
+            { name: "Taita-Taveta", type: "County", capital: "Wundanyi", language: "Taita / Taveta / Swahili", dish: "Mbege & Grilled Meat", landmark: "Tsavo West & Mzima Springs", emoji: "🦒",
+              desc: "Halo of hills and sisal plains guarding Tsavo West and Lake Jipe." },
+            { name: "Tana River", type: "County", capital: "Hola", language: "Pokomo / Orma / Swahili", dish: "Fresh River Fish & Rice", landmark: "Tana Delta", emoji: "🐒",
+              desc: "County of Kenya's longest river, flowing from the mountains to the delta." },
+            { name: "Tharaka-Nithi", type: "County", capital: "Chuka", language: "Kitharaka / Swahili", dish: "Mukimo & Traditional Greens", landmark: "Mount Kenya Slopes", emoji: "🌄",
+              desc: "Tea and miraa country on the southern slopes of Mount Kenya." },
+            { name: "Trans-Nzoia", type: "County", capital: "Kitale", language: "Luhya (Bukusu) / Kalenjin", dish: "Ugali & Kienyeji Chicken", landmark: "Kitale Museum & Saiwa Swamp", emoji: "🌽",
+              desc: "Maize-growing county on the Cherangany foothills west of Eldoret." },
+            { name: "Turkana", type: "County", capital: "Lodwar", language: "Turkana / Swahili", dish: "Grilled Goat & Camel Milk", landmark: "Lake Turkana", emoji: "🏜️",
+              desc: "Kenya's largest county: desert, the Cradle of Mankind and Lake Turkana, the Jade Sea." },
+            { name: "Uasin Gishu", type: "County", capital: "Eldoret", language: "Kalenjin / Luhya / Swahili", dish: "Mursik & Ugali", landmark: "Eldoret Athletics Culture", emoji: "🏃",
+              desc: "The City of Champions, home to generations of Kenya's distance-running legends." },
+            { name: "Vihiga", type: "County", capital: "Mbale", language: "Luhya (Maragoli) / Swahili", dish: "Ugali & Tilapia", landmark: "Maragoli Hills", emoji: "🌄",
+              desc: "Kenya's smallest county by area, a lush pocket of Maragoli hills and forests." },
+            { name: "Wajir", type: "County", capital: "Wajir", language: "Somali", dish: "Suqaar & Rice", landmark: "Wajir Town & Camel Market", emoji: "🐫",
+              desc: "Vast desert county of camel culture on the road to Mandera and Somalia." },
+            { name: "West Pokot", type: "County", capital: "Kapenguria", language: "Pokot / Swahili", dish: "Goat Meat & Fresh Milk", landmark: "Nasolot Reserve", emoji: "🏞️",
+              desc: "Semi-arid west county of the Turkwel valley, hot springs and Pokot culture." }
+
+        ];
+
+        let currentFilter = 'all';
+        let selectedCountyQuery = '';
+
+        function populateDropdown() {
+            const selectEl = document.getElementById('county-select');
+            regionsData.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.name;
+                opt.className = "bg-black text-amber-200 py-2";
+                opt.textContent = `${item.emoji} ${item.name} (${item.type})`;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function renderRegions() {
+            const grid = document.getElementById('counties-grid');
+            const noResults = document.getElementById('no-results');
+
+            const filtered = regionsData.filter(item => {
+                const matchesFilter = currentFilter === 'all' || item.type === currentFilter;
+                const matchesSelect = !selectedCountyQuery || item.name === selectedCountyQuery;
+                return matchesFilter && matchesSelect;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const isSelected = selectedCountyQuery && item.name === selectedCountyQuery;
+                const highlightStyle = isSelected ? 'border-amber-400 ring-4 ring-amber-400/30 shadow-2xl scale-[1.02]' : '';
+
+                return `
+                <div class="avant-card rounded-3xl p-6 flex flex-col justify-between ${highlightStyle}">
+                    <div>
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="text-3xl p-3 avant-glass rounded-2xl shadow-inner border border-amber-500/30">${item.emoji}</span>
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                ${item.type}
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 gold-gradient cinzel-font">${item.name}</h3>
+                        <p class="text-amber-100/70 text-sm mb-6 leading-relaxed">${item.desc}</p>
+
+                        <div class="space-y-2 text-xs sm:text-sm border-t border-amber-500/20 pt-4">
+                            <div class="flex items-center text-amber-100">
+                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-crown mr-2 text-amber-400 text-xs"></i> HQ Town:</span>
+                                <span class="font-semibold truncate">${item.capital}</span>
+                            </div>
+                            <div class="flex items-center text-amber-100">
+                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-language mr-2 text-amber-400 text-xs"></i> Language:</span>
+                                <span class="font-semibold truncate">${item.language}</span>
+                            </div>
+                            <div class="flex items-center text-amber-100">
+                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-utensils mr-2 text-amber-400 text-xs"></i> Famous:</span>
+                                <span class="font-semibold truncate">${item.dish}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-amber-500/20 flex items-center justify-between text-xs text-amber-300/80">
+                        <span class="truncate flex items-center mr-2"><i class="fa-solid fa-landmark text-amber-400 mr-2 shrink-0"></i> ${item.landmark}</span>
+                        <button type="button" class="hud-fact text-amber-400 hover:text-amber-300 shrink-0 font-bold uppercase tracking-wider" data-name="${item.name}" data-capital="${item.capital}">HUD Fact</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+            grid.querySelectorAll('.hud-fact').forEach(btn => btn.addEventListener('click', () => showToast(`${btn.dataset.name} HQ is ${btn.dataset.capital}! 🦁`)));
+        }
+
+        function filterType(type) {
+            currentFilter = 'all';
+            selectedCountyQuery = ''; mapSelected = ''; activeSpotIndex = -1;
+            document.getElementById('county-select').value = '';
+            if (window.d3) { d3.select('#kenya-map').selectAll('.state-shape').classed('selected', false); d3.select('#kenya-map').selectAll('.spot-layer').remove(); }
+            if (document.getElementById('region-spots')) document.getElementById('region-spots').classList.add('hidden');
+            if (document.getElementById('region-placeholder')) document.getElementById('region-placeholder').classList.remove('hidden');
+            if (document.getElementById('spot-tooltip')) document.getElementById('spot-tooltip').classList.add('hidden');
+            if (document.getElementById('spot-count')) document.getElementById('spot-count').textContent='Awaiting selection';
+
+            const btn = document.getElementById('filter-all');
+            if (btn) btn.className = "px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all";
+
+            renderRegions();
+        }
+
+        const countySelect = document.getElementById('county-select');
+        countySelect.addEventListener('change', (e) => {
+            selectedCountyQuery = e.target.value;
+            if (selectedCountyQuery && typeof selectRegionOnMap === 'function') selectRegionOnMap(selectedCountyQuery, false);
+            else { mapSelected = ''; renderSelectedSpots(); if (window.d3) { d3.select('#kenya-map').selectAll('.state-shape').classed('selected', false); d3.select('#kenya-map').selectAll('.spot-layer').remove(); } renderRegions(); }
+
+            if (selectedCountyQuery) {
+                const countiesSection = document.getElementById('counties-section');
+                if (countiesSection) {
+                    countiesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        });
+
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 3500);
+        }
+
+        window.onload = function() {
+            populateDropdown();
+            renderRegions();
+        }
+    </script>
+</body>
+</html>

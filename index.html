@@ -11,9 +11,10 @@
             theme: {
                 extend: {
                     colors: {
-                        deepCrimson: '#140206',
-                        goldGlow: '#f3d584',
-                        rubyNeon: '#8a0029',
+                        deepCrimson: '#060606',
+                        goldGlow: '#FFC72C',
+                        rubyNeon: '#BB1221',
+                        kenyaGreen: '#00A651',
                     }
                 }
             }
@@ -24,8 +25,8 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #050102;
-            color: #ffeedd;
+            background: #060606;
+            color: #f7f5f2;
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -35,28 +36,28 @@
         }
 
         .gold-gradient {
-            background: linear-gradient(135deg, #fff5d1 0%, #f3d584 50%, #c29b38 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #FFC72C 32%, #E31B23 68%, #00B140 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .avant-glass {
-            background: rgba(25, 3, 8, 0.75);
+            background: rgba(12, 12, 12, 0.78);
             backdrop-filter: blur(28px);
-            border: 1px solid rgba(243, 213, 132, 0.2);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(243, 213, 132, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(255,255,255,0.05);
         }
 
         .avant-card {
-            background: linear-gradient(155deg, rgba(38, 5, 12, 0.9) 0%, rgba(12, 1, 4, 0.95) 100%);
-            border: 1px solid rgba(243, 213, 132, 0.15);
+            background: linear-gradient(155deg, rgba(30, 30, 30, 0.92) 0%, rgba(8, 8, 8, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .avant-card:hover {
             transform: translateY(-8px) scale(1.01);
-            border-color: #f3d584;
-            box-shadow: 0 25px 50px rgba(243, 213, 132, 0.25);
+            border-color: #E31B23;
+            box-shadow: 0 25px 50px rgba(227, 27, 35, 0.28);
         }
 
         @keyframes ambientPulse {
@@ -71,53 +72,54 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #050102;
+            background: #060606;
         }
         ::-webkit-scrollbar-thumb {
-            background: #f3d584;
+            background: #BB1221;
             border-radius: 4px;
         }
 
         #kenya-map-wrap { min-width: 0; }
         #kenya-map { width: 100%; height: auto; min-height: 390px; }
-        #kenya-map .state-shape { fill: rgba(115, 52, 48, .55); stroke: rgba(243,213,132,.58); stroke-width: .85; vector-effect: non-scaling-stroke; cursor:pointer; transition: fill .2s, stroke .2s, filter .2s; }
-        #kenya-map .state-shape:hover { fill: rgba(191,119,63,.78); stroke: #fff0b8; stroke-width: 1.6; filter: drop-shadow(0 0 5px rgba(243,213,132,.45)); }
-        #kenya-map .state-shape.selected { fill: rgba(211,139,55,.92); stroke: #fff0b8; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(243,213,132,.7)); }
-        #kenya-map .spot-marker { cursor:pointer; stroke:#16070a; stroke-width:1.5; transition:r .15s; }
-        #kenya-map .spot-marker:hover, #kenya-map .spot-marker.active { r:8; fill:#fff0b8; stroke:#8a0029; stroke-width:2; }
-        #kenya-map .map-label { fill:rgba(255,238,221,.78); font: 9px 'Plus Jakarta Sans',sans-serif; pointer-events:none; text-anchor:middle; }
-        .spot-row { border:1px solid rgba(243,213,132,.14); background:rgba(0,0,0,.22); transition:.2s; }
-        .spot-row:hover, .spot-row.active { border-color:rgba(243,213,132,.72); background:rgba(243,213,132,.09); transform:translateX(3px); }
+        #kenya-map .state-shape { fill: rgba(187,18,33,.38); stroke: rgba(255,255,255,.55); stroke-width: .85; vector-effect: non-scaling-stroke; cursor:pointer; transition: fill .2s, stroke .2s, filter .2s; }
+        #kenya-map .state-shape:hover { fill: rgba(227,27,35,.72); stroke: #ffffff; stroke-width: 1.6; filter: drop-shadow(0 0 5px rgba(227,27,35,.5)); }
+        #kenya-map .state-shape.selected { fill: rgba(0,166,81,.8); stroke: #ffffff; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(0,166,81,.65)); }
+        #kenya-map .spot-marker { cursor:pointer; stroke:#000000; stroke-width:1.5; transition:r .15s; }
+        #kenya-map .spot-marker:hover, #kenya-map .spot-marker.active { r:8; fill:#ffffff; stroke:#BB1221; stroke-width:2; }
+        #kenya-map .map-label { fill:rgba(255,255,255,.88); font: 9px 'Plus Jakarta Sans',sans-serif; pointer-events:none; text-anchor:middle; }
+        .spot-row { border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); transition:.2s; }
+        .spot-row:hover, .spot-row.active { border-color:rgba(227,27,35,.75); background:rgba(187,18,33,.14); transform:translateX(3px); }
     </style>
 </head>
-<body class="selection:bg-amber-400 selection:text-black">
+<body class="selection:bg-red-600 selection:text-white">
+    <div class="fixed top-0 left-0 right-0 h-1.5 z-[60] pointer-events-none" style="background:linear-gradient(90deg,#000000 0%,#000000 30%,#ffffff 30%,#ffffff 33%,#BB1221 33%,#BB1221 63%,#ffffff 63%,#ffffff 66%,#006600 66%,#006600 100%)" aria-hidden="true"></div>
 
-    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 avant-glass px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3.5 border-l-4 border-amber-400 max-w-sm">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-300">
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 avant-glass px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3.5 border-l-4 border-red-500 max-w-sm">
+        <div class="w-10 h-10 rounded-xl bg-red-600/20 flex items-center justify-center shrink-0 text-red-300">
             <i class="fa-solid fa-sparkles text-lg"></i>
         </div>
         <div>
-            <p class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Karibu Kenya HUD</p>
+            <p class="text-[9px] uppercase tracking-widest text-red-500 font-bold">Karibu Kenya HUD</p>
             <span id="toast-message" class="font-semibold text-sm text-white">Karibu!</span>
         </div>
     </div>
 
-    <div class="absolute top-0 left-1/3 w-[450px] h-[450px] bg-red-700/15 rounded-full blur-[150px] pointer-events-none animate-ambient"></div>
-    <div class="absolute top-1/2 right-1/4 w-[550px] h-[550px] bg-amber-500/10 rounded-full blur-[180px] pointer-events-none animate-ambient"></div>
+    <div class="absolute top-0 left-1/3 w-[450px] h-[450px] bg-red-600/25 rounded-full blur-[150px] pointer-events-none animate-ambient"></div>
+    <div class="absolute top-1/2 right-1/4 w-[550px] h-[550px] bg-green-600/20 rounded-full blur-[180px] pointer-events-none animate-ambient"></div>
 
     <div class="relative z-10 min-h-screen flex flex-col justify-between">
 
         <header class="pt-14 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-            <div class="avant-glass p-6 sm:p-10 rounded-[2.5rem] flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl border border-amber-500/30">
+            <div class="avant-glass p-6 sm:p-10 rounded-[2.5rem] flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl border border-red-600/30">
                 <div class="flex items-center space-x-4 text-center lg:text-left">
-                    <div class="w-16 h-16 rounded-2xl avant-glass flex items-center justify-center shadow-xl border border-amber-400/40 shrink-0">
+                    <div class="w-16 h-16 rounded-2xl avant-glass flex items-center justify-center shadow-xl border border-red-500/40 shrink-0">
                         <span class="text-3xl">🦁</span>
                     </div>
                     <div>
                         <h1 class="text-3xl sm:text-5xl font-black cinzel-font gold-gradient tracking-wider">
                             KARIBU KENYA
                         </h1>
-                        <p class="text-xs uppercase tracking-[0.3em] text-amber-300/70 font-bold mt-1">
+                        <p class="text-xs uppercase tracking-[0.3em] text-red-300/70 font-bold mt-1">
                             Avant-Garde County Explorer
                         </p>
                     </div>
@@ -125,16 +127,16 @@
 
                 <div class="w-full lg:w-auto flex flex-col sm:flex-row items-center gap-4">
                     <div class="relative w-full sm:w-80">
-                        <select id="county-select" class="w-full px-4 py-3.5 rounded-xl bg-black/90 border border-amber-500/40 text-amber-200 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm cursor-pointer appearance-none shadow-inner">
-                            <option value="" class="bg-black text-amber-200">-- Instant Jump to County --</option>
+                        <select id="county-select" class="w-full px-4 py-3.5 rounded-xl bg-black/90 border border-red-600/40 text-red-200 font-semibold focus:outline-none focus:ring-2 focus:ring-red-500 text-sm cursor-pointer appearance-none shadow-inner">
+                            <option value="" class="bg-black text-red-200">-- Instant Jump to County --</option>
                         </select>
-                        <span class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-amber-400 text-sm">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-red-500 text-sm">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-2 bg-black/60 p-1.5 rounded-xl border border-amber-500/20 w-full sm:w-auto justify-center">
-                        <button onclick="filterType('all')" id="filter-all" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all">All (47)</button>
+                    <div class="flex items-center gap-2 bg-black/60 p-1.5 rounded-xl border border-red-600/20 w-full sm:w-auto justify-center">
+                        <button onclick="filterType('all')" id="filter-all" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 text-white shadow transition-all">All (47)</button>
                     </div>
                 </div>
             </div>
@@ -142,28 +144,28 @@
 
         <section id="kenya-explorer" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10">
             <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div><p class="text-[10px] uppercase tracking-[0.35em] text-amber-400/70 font-bold mb-2">Interactive heritage atlas</p>
+                <div><p class="text-[10px] uppercase tracking-[0.35em] text-red-500/70 font-bold mb-2">Interactive heritage atlas</p>
                 <h2 class="cinzel-font gold-gradient text-2xl sm:text-3xl font-black">EXPLORE KENYA BY COUNTY</h2>
-                <p class="text-amber-100/60 text-sm mt-2">Select any county to reveal its highlighted boundary and famous destinations.</p></div>
-                <div class="text-xs text-amber-300/60 uppercase tracking-widest">47 Counties</div>
+                <p class="text-red-100/60 text-sm mt-2">Select any county to reveal its highlighted boundary and famous destinations.</p></div>
+                <div class="text-xs text-red-300/60 uppercase tracking-widest">47 Counties</div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-5 items-stretch">
                 <div class="avant-glass rounded-[2rem] p-3 sm:p-5 relative overflow-hidden">
-                    <div class="absolute top-5 left-6 z-10 text-[9px] tracking-[0.25em] uppercase text-amber-300/60">Kenya · County boundaries</div>
+                    <div class="absolute top-5 left-6 z-10 text-[9px] tracking-[0.25em] uppercase text-red-300/60">Kenya · County boundaries</div>
                     <div id="kenya-map-wrap" class="relative w-full min-h-[390px] sm:min-h-[540px]">
-                        <div id="map-loading" class="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-amber-200/60 text-sm animate-pulse">Loading Kenya map…</div>
+                        <div id="map-loading" class="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-red-200/60 text-sm animate-pulse">Loading Kenya map…</div>
                         <svg id="kenya-map" role="img" aria-label="Interactive map of Kenya's 47 counties" viewBox="0 0 800 700" class="block w-full h-auto max-h-[700px] overflow-visible"></svg>
                     </div>
-                    <div class="flex flex-wrap gap-4 px-3 pb-2 text-[10px] uppercase tracking-widest text-amber-200/60"><span><i class="inline-block w-2 h-2 rounded-full bg-amber-300 mr-2"></i>Tourist spot</span><span><i class="inline-block w-2 h-2 rounded-full bg-rose-400 mr-2"></i>Selected region</span><span>Hover a region to identify it · Click to explore</span></div>
+                    <div class="flex flex-wrap gap-4 px-3 pb-2 text-[10px] uppercase tracking-widest text-red-200/60"><span><i class="inline-block w-2 h-2 rounded-full bg-red-300 mr-2"></i>Tourist spot</span><span><i class="inline-block w-2 h-2 rounded-full bg-green-500 mr-2"></i>Selected region</span><span>Hover a region to identify it · Click to explore</span></div>
                 </div>
                 <aside class="avant-glass rounded-[2rem] p-5 sm:p-6 flex flex-col min-h-[390px]">
-                    <div class="flex items-center justify-between gap-3 mb-5"><span class="text-[10px] uppercase tracking-[0.25em] text-amber-400/70 font-bold">Destination panel</span><span id="spot-count" class="text-[10px] text-amber-200/50">Awaiting selection</span></div>
-                    <div id="region-placeholder" class="flex-1 flex flex-col items-center justify-center text-center py-10"><div class="text-5xl mb-5">🇰🇪</div><h3 class="cinzel-font text-xl gold-gradient font-bold">Choose a county</h3><p class="text-amber-100/50 text-sm mt-3 max-w-xs leading-relaxed">Click a county on the map or use the county selector above. Its top destinations will appear here.</p></div>
+                    <div class="flex items-center justify-between gap-3 mb-5"><span class="text-[10px] uppercase tracking-[0.25em] text-red-500/70 font-bold">Destination panel</span><span id="spot-count" class="text-[10px] text-red-200/50">Awaiting selection</span></div>
+                    <div id="region-placeholder" class="flex-1 flex flex-col items-center justify-center text-center py-10"><div class="text-5xl mb-5">🇰🇪</div><h3 class="cinzel-font text-xl gold-gradient font-bold">Choose a county</h3><p class="text-red-100/50 text-sm mt-3 max-w-xs leading-relaxed">Click a county on the map or use the county selector above. Its top destinations will appear here.</p></div>
                     <div id="region-spots" class="hidden"></div>
-                    <div id="spot-tooltip" class="hidden mt-auto pt-4 border-t border-amber-500/20"><p class="text-[9px] uppercase tracking-[0.25em] text-amber-400/70 mb-1">Selected destination</p><h4 id="spot-tooltip-title" class="text-lg cinzel-font gold-gradient font-bold"></h4><p id="spot-tooltip-desc" class="text-xs text-amber-100/60 mt-2 leading-relaxed"></p></div>
+                    <div id="spot-tooltip" class="hidden mt-auto pt-4 border-t border-red-600/20"><p class="text-[9px] uppercase tracking-[0.25em] text-red-500/70 mb-1">Selected destination</p><h4 id="spot-tooltip-title" class="text-lg cinzel-font gold-gradient font-bold"></h4><p id="spot-tooltip-desc" class="text-xs text-red-100/60 mt-2 leading-relaxed"></p></div>
                 </aside>
             </div>
-            <p class="text-[9px] text-amber-200/35 mt-3 text-center">Map boundaries are illustrative reference data. Tourist markers indicate destination locations approximately.</p>
+            <p class="text-[9px] text-red-200/35 mt-3 text-center">Map boundaries are illustrative reference data. Tourist markers indicate destination locations approximately.</p>
         </section>
 
         <main id="counties-section" class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 w-full">
@@ -171,14 +173,14 @@
             </div>
 
             <div id="no-results" class="hidden text-center py-24">
-                <div class="w-20 h-20 rounded-full avant-glass flex items-center justify-center mx-auto mb-4 text-4xl shadow-xl border border-amber-400/30">🦁</div>
+                <div class="w-20 h-20 rounded-full avant-glass flex items-center justify-center mx-auto mb-4 text-4xl shadow-xl border border-red-500/30">🦁</div>
                 <h3 class="text-2xl font-bold mb-1 cinzel-font gold-gradient">County Not Found</h3>
-                <p class="text-amber-200/60 text-sm">Select another county from the dropdown above.</p>
+                <p class="text-red-200/60 text-sm">Select another county from the dropdown above.</p>
             </div>
         </main>
 
-        <footer class="py-8 text-center text-amber-300/50 text-xs tracking-widest uppercase border-t border-amber-500/10 mt-12 bg-black/40">
-            <p class="cinzel-font text-base text-amber-300 mb-1 capitalize">~ Harambee ~</p>
+        <footer class="py-8 text-center text-red-300/50 text-xs tracking-widest uppercase border-t border-red-600/10 mt-12 bg-black/40">
+            <p class="cinzel-font text-base text-red-300 mb-1 capitalize">~ Harambee ~</p>
             <p>&copy; 2026 Karibu Kenya Avant-Garde Edition. All rights reserved. 🇰🇪</p>
         </footer>
 
@@ -274,7 +276,7 @@
       const region=regionsData.find(r=>r.name===name); if(!region) return;
       mapSelected=name; activeSpotIndex=-1;
       if(updateDropdown){ selectedCountyQuery=name; document.getElementById('county-select').value=name; currentFilter='all';
-        const fb=document.getElementById('filter-all'); if(fb)fb.className='px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all'; }
+        const fb=document.getElementById('filter-all'); if(fb)fb.className='px-4 py-2 rounded-lg text-xs font-bold bg-red-600 text-white shadow transition-all'; }
       renderRegions(); renderSelectedSpots();
       d3.select('#kenya-map').selectAll('.state-shape').classed('selected',d=>d.__region===name);
       drawSelectedMarkers();
@@ -285,7 +287,7 @@
       if(!region){placeholder.classList.remove('hidden');panel.classList.add('hidden');document.getElementById('spot-count').textContent='Awaiting selection';return;}
       placeholder.classList.add('hidden');panel.classList.remove('hidden');
       document.getElementById('spot-count').textContent=spots.length+' DESTINATIONS';
-      panel.innerHTML=`<div class="mb-4"><h3 class="cinzel-font gold-gradient text-2xl font-black">${region.name}</h3><p class="text-[10px] uppercase tracking-[.2em] text-amber-300/55 mt-1">${region.type} · ${region.capital}</p><p class="text-xs text-amber-100/55 mt-3 leading-relaxed">${region.desc}</p></div><div class="space-y-2">${spots.map((spot,i)=>`<button type="button" class="spot-row w-full rounded-xl p-3 text-left flex items-start gap-3 ${activeSpotIndex===i?'active':''}" data-spot-index="${i}"><span class="w-7 h-7 shrink-0 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center text-xs font-bold">${i+1}</span><span class="min-w-0"><span class="block text-sm text-amber-100 font-bold">${spot[0]}</span><span class="block text-[10px] text-amber-100/45 mt-1">${spot[1]}</span></span><i class="fa-solid fa-location-dot text-amber-400/70 ml-auto mt-1"></i></button>`).join('')}</div>`;
+      panel.innerHTML=`<div class="mb-4"><h3 class="cinzel-font gold-gradient text-2xl font-black">${region.name}</h3><p class="text-[10px] uppercase tracking-[.2em] text-red-300/55 mt-1">${region.type} · ${region.capital}</p><p class="text-xs text-red-100/55 mt-3 leading-relaxed">${region.desc}</p></div><div class="space-y-2">${spots.map((spot,i)=>`<button type="button" class="spot-row w-full rounded-xl p-3 text-left flex items-start gap-3 ${activeSpotIndex===i?'active':''}" data-spot-index="${i}"><span class="w-7 h-7 shrink-0 rounded-full bg-red-500/15 border border-red-500/40 text-red-300 flex items-center justify-center text-xs font-bold">${i+1}</span><span class="min-w-0"><span class="block text-sm text-red-100 font-bold">${spot[0]}</span><span class="block text-[10px] text-red-100/45 mt-1">${spot[1]}</span></span><i class="fa-solid fa-location-dot text-red-500/70 ml-auto mt-1"></i></button>`).join('')}</div>`;
       panel.querySelectorAll('[data-spot-index]').forEach(btn=>btn.addEventListener('click',()=>showSpot(Number(btn.dataset.spotIndex))));
       document.getElementById('spot-tooltip').classList.add('hidden');
     }
@@ -299,7 +301,7 @@
       const svg=d3.select('#kenya-map');svg.selectAll('.spot-layer').remove(); if(!mapSelected||!mapProjection)return;
       const spots=touristSpots[mapSelected]||[], layer=svg.append('g').attr('class','spot-layer');
       spots.forEach((spot,i)=>{const xy=mapProjection([spot[3],spot[2]]);if(!xy)return;
-        layer.append('circle').attr('class','spot-marker').attr('cx',xy[0]).attr('cy',xy[1]).attr('r',6).attr('fill','#f3d584').on('mouseenter',()=>{document.getElementById('spot-tooltip-title').textContent=spot[0];document.getElementById('spot-tooltip-desc').textContent=spot[1];document.getElementById('spot-tooltip').classList.remove('hidden');}).on('mouseleave',()=>{if(activeSpotIndex<0)document.getElementById('spot-tooltip').classList.add('hidden');}).on('click',()=>showSpot(i));
+        layer.append('circle').attr('class','spot-marker').attr('cx',xy[0]).attr('cy',xy[1]).attr('r',6).attr('fill','#FFC72C').on('mouseenter',()=>{document.getElementById('spot-tooltip-title').textContent=spot[0];document.getElementById('spot-tooltip-desc').textContent=spot[1];document.getElementById('spot-tooltip').classList.remove('hidden');}).on('mouseleave',()=>{if(activeSpotIndex<0)document.getElementById('spot-tooltip').classList.add('hidden');}).on('click',()=>showSpot(i));
         layer.append('text').attr('class','map-label').attr('x',xy[0]).attr('y',xy[1]-10).text(String(i+1));
       });
     }
@@ -337,7 +339,7 @@
       loading.remove();
       if(mapSelected)selectRegionOnMap(mapSelected,false);
     }
-    function showMapTip(event,name){let tip=document.getElementById('map-hover-tip');if(!tip){tip=document.createElement('div');tip.id='map-hover-tip';tip.className='fixed z-50 pointer-events-none px-3 py-2 rounded-lg bg-black/90 border border-amber-400/50 text-amber-100 text-xs shadow-xl';document.body.appendChild(tip);}tip.textContent=name;tip.style.left=(event.clientX+14)+'px';tip.style.top=(event.clientY+14)+'px';}
+    function showMapTip(event,name){let tip=document.getElementById('map-hover-tip');if(!tip){tip=document.createElement('div');tip.id='map-hover-tip';tip.className='fixed z-50 pointer-events-none px-3 py-2 rounded-lg bg-black/90 border border-red-500/50 text-red-100 text-xs shadow-xl';document.body.appendChild(tip);}tip.textContent=name;tip.style.left=(event.clientX+14)+'px';tip.style.top=(event.clientY+14)+'px';}
     function hideMapTip(){const t=document.getElementById('map-hover-tip');if(t)t.remove();}
     document.addEventListener('DOMContentLoaded',()=>{initKenyaMap();});
     </script>
@@ -448,7 +450,7 @@
             regionsData.forEach(item => {
                 const opt = document.createElement('option');
                 opt.value = item.name;
-                opt.className = "bg-black text-amber-200 py-2";
+                opt.className = "bg-black text-red-200 py-2";
                 opt.textContent = `${item.emoji} ${item.name} (${item.type})`;
                 selectEl.appendChild(opt);
             });
@@ -473,38 +475,38 @@
             noResults.classList.add('hidden');
             grid.innerHTML = filtered.map(item => {
                 const isSelected = selectedCountyQuery && item.name === selectedCountyQuery;
-                const highlightStyle = isSelected ? 'border-amber-400 ring-4 ring-amber-400/30 shadow-2xl scale-[1.02]' : '';
+                const highlightStyle = isSelected ? 'border-red-500 ring-4 ring-red-500/30 shadow-2xl scale-[1.02]' : '';
 
                 return `
                 <div class="avant-card rounded-3xl p-6 flex flex-col justify-between ${highlightStyle}">
                     <div>
                         <div class="flex items-start justify-between mb-4">
-                            <span class="text-3xl p-3 avant-glass rounded-2xl shadow-inner border border-amber-500/30">${item.emoji}</span>
-                            <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            <span class="text-3xl p-3 avant-glass rounded-2xl shadow-inner border border-red-600/30">${item.emoji}</span>
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-green-500/20 text-green-300 border-green-500/40">
                                 ${item.type}
                             </span>
                         </div>
                         <h3 class="text-2xl font-bold mb-2 gold-gradient cinzel-font">${item.name}</h3>
-                        <p class="text-amber-100/70 text-sm mb-6 leading-relaxed">${item.desc}</p>
+                        <p class="text-red-100/70 text-sm mb-6 leading-relaxed">${item.desc}</p>
 
-                        <div class="space-y-2 text-xs sm:text-sm border-t border-amber-500/20 pt-4">
-                            <div class="flex items-center text-amber-100">
-                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-crown mr-2 text-amber-400 text-xs"></i> HQ Town:</span>
+                        <div class="space-y-2 text-xs sm:text-sm border-t border-red-600/20 pt-4">
+                            <div class="flex items-center text-red-100">
+                                <span class="font-bold w-24 text-red-500/70 flex items-center shrink-0"><i class="fa-solid fa-crown mr-2 text-red-500 text-xs"></i> HQ Town:</span>
                                 <span class="font-semibold truncate">${item.capital}</span>
                             </div>
-                            <div class="flex items-center text-amber-100">
-                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-language mr-2 text-amber-400 text-xs"></i> Language:</span>
+                            <div class="flex items-center text-red-100">
+                                <span class="font-bold w-24 text-red-500/70 flex items-center shrink-0"><i class="fa-solid fa-language mr-2 text-red-500 text-xs"></i> Language:</span>
                                 <span class="font-semibold truncate">${item.language}</span>
                             </div>
-                            <div class="flex items-center text-amber-100">
-                                <span class="font-bold w-24 text-amber-400/70 flex items-center shrink-0"><i class="fa-solid fa-utensils mr-2 text-amber-400 text-xs"></i> Famous:</span>
+                            <div class="flex items-center text-red-100">
+                                <span class="font-bold w-24 text-red-500/70 flex items-center shrink-0"><i class="fa-solid fa-utensils mr-2 text-red-500 text-xs"></i> Famous:</span>
                                 <span class="font-semibold truncate">${item.dish}</span>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-amber-500/20 flex items-center justify-between text-xs text-amber-300/80">
-                        <span class="truncate flex items-center mr-2"><i class="fa-solid fa-landmark text-amber-400 mr-2 shrink-0"></i> ${item.landmark}</span>
-                        <button type="button" class="hud-fact text-amber-400 hover:text-amber-300 shrink-0 font-bold uppercase tracking-wider" data-name="${item.name}" data-capital="${item.capital}">HUD Fact</button>
+                    <div class="mt-6 pt-4 border-t border-red-600/20 flex items-center justify-between text-xs text-red-300/80">
+                        <span class="truncate flex items-center mr-2"><i class="fa-solid fa-landmark text-red-500 mr-2 shrink-0"></i> ${item.landmark}</span>
+                        <button type="button" class="hud-fact text-red-500 hover:text-red-300 shrink-0 font-bold uppercase tracking-wider" data-name="${item.name}" data-capital="${item.capital}">HUD Fact</button>
                     </div>
                 </div>
             `;
@@ -523,7 +525,7 @@
             if (document.getElementById('spot-count')) document.getElementById('spot-count').textContent='Awaiting selection';
 
             const btn = document.getElementById('filter-all');
-            if (btn) btn.className = "px-4 py-2 rounded-lg text-xs font-bold bg-amber-400 text-black shadow transition-all";
+            if (btn) btn.className = "px-4 py-2 rounded-lg text-xs font-bold bg-red-600 text-white shadow transition-all";
 
             renderRegions();
         }
